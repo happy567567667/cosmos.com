@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Download Cosmos Browser</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      background: #07080f;
+      color: #e2e4f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* Stars */
+    #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+    /* Nebula blobs */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(100px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 700px; height: 400px;
+      background: radial-gradient(ellipse, rgba(124,106,247,.18) 0%, transparent 70%);
+      top: 0; left: -100px;
+    }
+    body::after {
+      width: 500px; height: 300px;
+      background: radial-gradient(ellipse, rgba(56,189,248,.12) 0%, transparent 70%);
+      bottom: 10%; right: -50px;
+    }
+
+    .page { position: relative; z-index: 1; width: 100%; max-width: 900px; padding: 60px 24px 80px; }
+
+    /* Nav */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 80px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 20px; font-weight: 600; color: #fff;
+    }
+    .logo-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #7c6af7, #38bdf8);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .nav-links { display: flex; gap: 24px; }
+    .nav-links a {
+      color: rgba(255,255,255,.5); text-decoration: none;
+      font-size: 14px; transition: color .15s;
+    }
+    .nav-links a:hover { color: #fff; }
+
+    /* Hero */
+    .hero { text-align: center; margin-bottom: 64px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(124,106,247,.15);
+      border: 1px solid rgba(124,106,247,.3);
+      border-radius: 20px; padding: 5px 14px;
+      font-size: 12px; color: #a78bfa;
+      margin-bottom: 24px; letter-spacing: .5px;
+    }
+    .hero h1 {
+      font-size: clamp(40px, 7vw, 72px);
+      font-weight: 200;
+      line-height: 1.1;
+      letter-spacing: -2px;
+      color: #fff;
+      margin-bottom: 20px;
+      text-shadow: 0 0 80px rgba(124,106,247,.4);
+    }
+    .hero h1 span { color: #7c6af7; }
+    .hero p {
+      font-size: 18px; color: rgba(255,255,255,.5);
+      max-width: 520px; margin: 0 auto 40px; line-height: 1.6;
+    }
+
+    /* Download button */
+    .dl-btn {
+      display: inline-flex; align-items: center; gap: 12px;
+      background: linear-gradient(135deg, #7c6af7, #6055d8);
+      color: #fff; text-decoration: none;
+      padding: 16px 32px; border-radius: 14px;
+      font-size: 16px; font-weight: 500;
+      box-shadow: 0 8px 30px rgba(124,106,247,.4);
+      transition: transform .15s, box-shadow .15s;
+      cursor: pointer; border: none; font-family: inherit;
+    }
+    .dl-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(124,106,247,.5); }
+    .dl-btn svg { width: 20px; height: 20px; }
+    .dl-meta { margin-top: 12px; font-size: 12px; color: rgba(255,255,255,.3); }
+
+    /* Screenshot mockup */
+    .mockup {
+      margin: 0 auto 80px;
+      max-width: 800px;
+      background: #1a1b2e;
+      border-radius: 16px;
+      border: 1px solid #2e3050;
+      overflow: hidden;
+      box-shadow: 0 40px 100px rgba(0,0,0,.6), 0 0 0 1px rgba(124,106,247,.1);
+    }
+    .mockup-bar {
+      background: #13141f;
+      padding: 12px 16px;
+      display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid #2e3050;
+    }
+    .mockup-dots { display: flex; gap: 6px; }
+    .mockup-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .mockup-dot.r { background: #ff5f57; }
+    .mockup-dot.y { background: #febc2e; }
+    .mockup-dot.g { background: #28c840; }
+    .mockup-addr {
+      flex: 1; background: #22243a; border-radius: 8px;
+      padding: 6px 14px; font-size: 12px; color: rgba(255,255,255,.4);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .mockup-addr span { color: #30d158; font-size: 11px; }
+    .mockup-body {
+      padding: 40px 20px;
+      display: flex; flex-direction: column; align-items: center; gap: 20px;
+      background: #07080f; min-height: 200px;
+    }
+    .mockup-clock { font-size: 48px; font-weight: 200; color: #fff; letter-spacing: -2px; text-shadow: 0 0 40px rgba(124,106,247,.5); }
+    .mockup-search {
+      width: 100%; max-width: 400px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 10px; padding: 12px 16px;
+      font-size: 14px; color: rgba(255,255,255,.3);
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    /* Features */
+    .features {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px; margin-bottom: 80px;
+    }
+    .feature {
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 16px; padding: 24px;
+      transition: border-color .2s, background .2s;
+    }
+    .feature:hover { background: rgba(124,106,247,.06); border-color: rgba(124,106,247,.2); }
+    .feature-icon { font-size: 28px; margin-bottom: 14px; }
+    .feature h3 { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+    .feature p { font-size: 13px; color: rgba(255,255,255,.45); line-height: 1.6; }
+
+    /* CTA bottom */
+    .cta {
+      text-align: center;
+      background: rgba(124,106,247,.08);
+      border: 1px solid rgba(124,106,247,.2);
+      border-radius: 20px; padding: 48px 32px;
+    }
+    .cta h2 { font-size: 32px; font-weight: 300; color: #fff; margin-bottom: 12px; }
+    .cta p { font-size: 15px; color: rgba(255,255,255,.45); margin-bottom: 28px; }
+
+    footer {
+      position: relative; z-index: 1;
+      padding: 24px; text-align: center;
+      font-size: 12px; color: rgba(255,255,255,.2);
+    }
+  </style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+
+<div class="page">
+  <nav>
+    <div class="logo">
+      <div class="logo-icon">🌌</div>
+      Cosmos Browser
+    </div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#download">Download</a>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-badge">✨ Now available for macOS</div>
+    <h1>Browse the web<br/>at <span>warp speed</span></h1>
+    <p>A beautiful, fast, space-themed browser built for macOS. Private by default, powerful by design.</p>
+    <button class="dl-btn" onclick="downloadDMG()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download for macOS
+    </button>
+    <div class="dl-meta">macOS 12+ · Free · No account needed</div>
+  </div>
+
+  <!-- Browser mockup -->
+  <div class="mockup">
+    <div class="mockup-bar">
+      <div class="mockup-dots">
+        <div class="mockup-dot r"></div>
+        <div class="mockup-dot y"></div>
+        <div class="mockup-dot g"></div>
+      </div>
+      <div class="mockup-addr">
+        <span>🔒</span> cosmos://newtab
+      </div>
+    </div>
+    <div class="mockup-body">
+      <div class="mockup-clock" id="mockup-time">00:00</div>
+      <div class="mockup-search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Search or enter address
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="features" id="features">
+    <div class="feature">
+      <div class="feature-icon">🌌</div>
+      <h3>Space Theme</h3>
+      <p>Animated starfield, nebula glows, and a deep space aesthetic that makes browsing feel like an adventure.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🛡️</div>
+      <h3>Private Windows</h3>
+      <p>One click opens a fully isolated private session. No history, no cookies, no traces left behind.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">⚡</div>
+      <h3>Real Chromium Engine</h3>
+      <p>Built on Electron with a full Chromium engine. Every site loads — YouTube, Google, Reddit, all of it.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🔍</div>
+      <h3>Smart Search</h3>
+      <p>Choose your search engine — Google, DuckDuckGo, Brave, Bing, or Ecosia. Switch anytime in settings.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🔖</div>
+      <h3>Bookmarks & History</h3>
+      <p>Save your favorite sites and search through your full browsing history right from the sidebar.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">⌨️</div>
+      <h3>Keyboard Shortcuts</h3>
+      <p>⌘T new tab, ⌘L address bar, ⌘D bookmark, ⌘Y history. Everything you already know.</p>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta" id="download">
+    <h2>Ready to explore?</h2>
+    <p>Download Cosmos Browser and start browsing the universe.</p>
+    <button class="dl-btn" onclick="downloadDMG()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download .dmg — Free
+    </button>
+  </div>
+</div>
+
+<footer>© 2026 Cosmos Browser · Made with 🌌</footer>
+
+<script>
+  // Starfield
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    stars = Array.from({ length: 180 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.2 + 0.2,
+      phase: Math.random() * Math.PI * 2,
+    }));
+  }
+  function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const t = Date.now() / 1000;
+    stars.forEach(s => {
+      const a = 0.2 + 0.5 * Math.abs(Math.sin(t * 0.6 + s.phase));
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`; ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  drawStars();
+
+  // Mockup clock
+  function updateClock() {
+    const n = new Date();
+    document.getElementById('mockup-time').textContent =
+      n.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+  }
+  updateClock(); setInterval(updateClock, 10000);
+
+  // Detect if we're inside Cosmos Browser (Electron)
+  const isInCosmos = navigator.userAgent.includes('Electron');
+
+  if (isInCosmos) {
+    // Replace download button with "you're already here" message
+    document.querySelectorAll('.dl-btn').forEach(btn => {
+      btn.textContent = '✅ You\'re already using Cosmos!';
+      btn.style.background = 'linear-gradient(135deg, #30d158, #28a745)';
+      btn.style.cursor = 'default';
+      btn.onclick = null;
+    });
+    document.querySelectorAll('.dl-meta').forEach(el => {
+      el.textContent = 'You\'re browsing with Cosmos Browser right now.';
+    });
+  }
+
+  // Architecture detection
+  function getArch() {
+    const ua = navigator.userAgent;
+    return ua.includes('ARM') || ua.includes('Apple') ? 'arm64' : 'x64';
+  }
+
+  function getDownloadURL() {
+    return `https://github.com/happy567567667/cosmos/releases/download/v1.0.0/Cosmos%20Browser-1.0.0-${getArch()}.dmg`;
+  }
+
+  // Download
+  function downloadDMG() {
+    if (isInCosmos) return;
+    window.location.href = getDownloadURL();
+  }
+
+  // Update button labels with arch info
+  document.querySelectorAll('.dl-btn').forEach(btn => {
+    const arch = getArch();
+    const label = arch === 'arm64' ? 'Apple Silicon' : 'Intel';
+    if (!btn.textContent.includes('✅')) {
+      btn.textContent = `Download for macOS (${label})`;
+    }
+  });
+</script>
+</body>
+</html>

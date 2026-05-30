@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Private — Cosmos Browser</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .titlebar { background: #1a1228; border-color: #3a2550; }
+    .toolbar  { background: #1a1228; border-color: #3a2550; }
+    .statusbar { background: #1a1228; border-color: #3a2550; }
+    .tab { background: #231535; border-color: #3a2550; }
+    .tab.active { background: #1a1228; border-bottom-color: #9b59b6; }
+    .omnibar { background: #231535; border-color: #3a2550; }
+    .omnibar:focus-within { border-color: #9b59b6; box-shadow: 0 0 0 3px rgba(155,89,182,.2); }
+    .omni-engine { color: #b39ddb; }
+    .private-badge { display:flex; align-items:center; gap:6px; font-size:12px; color:#b39ddb; background:rgba(155,89,182,.15); border:1px solid rgba(155,89,182,.3); border-radius:20px; padding:3px 10px; margin-bottom:8px; flex-shrink:0; -webkit-app-region:no-drag; }
+  </style>
+</head>
+<body class="dark">
+<div class="browser">
+
+  <div class="titlebar">
+    <div class="trafficlights">
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
+    </div>
+    <div class="private-badge">🛡️ Private Window</div>
+    <div class="tabstrip" id="tabstrip"></div>
+    <button class="newtabbtn" id="btn-newtab">+</button>
+  </div>
+
+  <div class="toolbar">
+    <button class="tbtn" id="btn-back" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button class="tbtn" id="btn-fwd" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <button class="tbtn" id="btn-reload">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+    </button>
+    <div class="omnibar" id="omnibar">
+      <span class="omni-lock hidden" id="lock-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </span>
+      <span class="omni-engine" id="engine-badge">🛡</span>
+      <input id="urlbar" type="text" placeholder="Private — not saved" spellcheck="false" autocomplete="off"/>
+      <div class="omni-sugg hidden" id="suggestions"></div>
+    </div>
+    <button class="tbtn" id="btn-bm" style="opacity:.3;pointer-events:none">
+      <svg id="bm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+    </button>
+    <button class="tbtn" id="btn-hist" style="opacity:.3;pointer-events:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </button>
+    <button class="tbtn" id="btn-private">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </button>
+    <button class="tbtn" id="btn-settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+
+  <div class="progress hidden" id="progress"></div>
+  <div class="webarea" id="webarea">
+    <div class="ntparea" id="ntparea"></div>
+  </div>
+  <div class="panel hidden" id="panel-hist"></div>
+  <div class="panel hidden" id="panel-settings">
+    <div class="panel-head">
+      <span>Settings</span>
+      <button class="panel-x" id="btn-close-settings">✕</button>
+    </div>
+    <div class="panel-list" style="padding:16px;display:flex;flex-direction:column;gap:18px">
+      <div class="sgroup">
+        <label class="slabel">Search Engine</label>
+        <select class="sselect" id="s-engine">
+          <option value="google">Google</option>
+          <option value="bing">Bing</option>
+          <option value="duckduckgo">DuckDuckGo</option>
+          <option value="brave">Brave Search</option>
+          <option value="ecosia">Ecosia</option>
+        </select>
+      </div>
+      <button class="sbtn" id="btn-save-settings">Save</button>
+    </div>
+  </div>
+  <div class="statusbar" id="statusbar"></div>
+</div>
+<script>window.IS_PRIVATE = true;</script>
+<script src="browser.js"></script>
+</body>
+</html>
